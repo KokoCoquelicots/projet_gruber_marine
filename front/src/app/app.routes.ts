@@ -3,6 +3,7 @@ import { authGuard } from './guards/auth.guard';
 
 export const routes: Routes = [
   { path: '', loadComponent: () => import('./components/pollution-list/pollution-list').then((module) => module.PollutionList) },
+  { path: 'favoris', loadComponent: () => import('./components/favorites/favorites').then((module) => module.Favorites) },
   { path: 'login', loadComponent: () => import('./components/login/login').then((module) => module.Login) },
   { path: 'users/new', loadComponent: () => import('./components/user-form/user-form').then((module) => module.UserForm) },
   {

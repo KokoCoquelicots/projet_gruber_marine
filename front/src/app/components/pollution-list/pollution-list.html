@@ -4,7 +4,7 @@
       <p class="eyebrow"><span class="eyebrow-line"></span> OBSERVATION ENVIRONNEMENTALE</p>
       <h1 id="page-title">Ensemble, <em>protégeons</em> le vivant.</h1>
     </div>
-    <p class="intro-copy">Consultez les signalements de pollution sur le globe terrestre 3D et cliquez sur un trait lumineux pour zoomer sur l’observation.</p>
+    <p class="intro-copy">Consultez les signalements de pollution sur le globe terrestre 3D et épinglez vos observations en favoris pour suivre leur évolution.</p>
   </section>
 
   <aside class="globe-column" aria-label="Globe terrestre des signalements">
@@ -78,6 +78,7 @@
       <ul class="pollution-list">
         @for (pollution of filteredPollutions(); track pollution.id) {
           @let index = dangerIndex(pollution);
+          @let fav = isFavorite(pollution.id);
           <li
             class="pollution-card"
             [class.pollution-card-active]="activePollutionId() === pollution.id"
@@ -99,6 +100,20 @@
               </p>
             </div>
             <div class="pollution-actions">
+              <button
+                class="favorite-btn"
+                type="button"
+                [class.is-favorite]="fav"
+                [attr.aria-pressed]="fav"
+                [attr.aria-label]="fav ? 'Retirer des favoris' : 'Ajouter aux favoris'"
+                [title]="fav ? 'Retirer des favoris' : 'Épingler en favori'"
+                (click)="toggleFavorite(pollution)"
+              >
+                <svg class="favorite-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 2.75l2.86 5.8 6.4.93-4.63 4.51 1.09 6.38L12 17.36l-5.72 3.01 1.09-6.38L2.74 9.48l6.4-.93L12 2.75z" />
+                </svg>
+                <span>{{ fav ? 'Épinglé' : 'Favori' }}</span>
+              </button>
               <button
                 class="text-button"
                 type="button"

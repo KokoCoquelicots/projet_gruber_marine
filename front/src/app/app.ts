@@ -2,6 +2,8 @@ import { Component, HostListener, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { Store } from '@ngxs/store';
 import { FallingLeaves } from './components/falling-leaves/falling-leaves';
+import { FavoritesState } from './core/states/favorites/favorites.state';
+import { ToastService } from './services/toast.service';
 import { Logout } from './store/auth.actions';
 import { AuthState } from './store/auth.state';
 
@@ -32,6 +34,20 @@ import { AuthState } from './store/auth.state';
             >
               <span class="status-dot" aria-hidden="true"></span>
               <span>Signalements</span>
+            </a>
+            <a
+              class="topbar-note"
+              routerLink="/favoris"
+              routerLinkActive="is-active"
+            >
+              <span>Favoris</span>
+              <span
+                class="nav-count-badge"
+                [class.has-items]="countFavorites() > 0"
+                [attr.aria-label]="countFavorites() + ' favori(s)'"
+              >
+                {{ countFavorites() }}
+              </span>
             </a>
             <a
               class="topbar-note"
@@ -70,6 +86,23 @@ import { AuthState } from './store/auth.state';
 
       <router-outlet />
 
+      @if (toastService.toasts().length > 0) {
+        <div class="toast-region" role="status" aria-live="polite">
+          @for (toast of toastService.toasts(); track toast.id) {
+            <div class="toast-card" [attr.data-tone]="toast.tone">
+              <span class="toast-indicator" aria-hidden="true"></span>
+              <span class="toast-text">{{ toast.text }}</span>
+              <button
+                class="toast-close"
+                type="button"
+                (click)="toastService.dismiss(toast.id)"
+                aria-label="Fermer la notification"
+              >×</button>
+            </div>
+          }
+        </div>
+      }
+
       <footer class="page-footer">
         <span>VIGIE <span class="brand-period">.</span></span>
         <span>Observer, signaler, préserver.</span>
@@ -80,10 +113,12 @@ import { AuthState } from './store/auth.state';
 export class App {
   private readonly store = inject(Store);
   private readonly router = inject(Router);
+  readonly toastService = inject(ToastService);
 
   readonly isAuthenticated = this.store.selectSignal(AuthState.isAuthenticated);
   readonly username = this.store.selectSignal(AuthState.username);
   readonly user = this.store.selectSignal(AuthState.user);
+  readonly countFavorites = this.store.selectSignal(FavoritesState.countFavorites);
   readonly scrolled = signal(false);
 
   logout(): void {

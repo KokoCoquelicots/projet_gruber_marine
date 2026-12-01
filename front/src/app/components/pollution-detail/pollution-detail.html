@@ -33,7 +33,21 @@
           <h2>{{ declaration.title }}</h2>
           <p>Signalé le {{ declaration.createdAt | date:'d MMMM y':'':'fr' }}</p>
         </div>
-        <a class="secondary-button edit-button" [routerLink]="['/pollutions', declaration.id, 'edit']">Modifier</a>
+        <div class="detail-heading-actions">
+          <button
+            class="favorite-btn favorite-btn-detail"
+            type="button"
+            [class.is-favorite]="isFavorite()"
+            [attr.aria-pressed]="isFavorite()"
+            (click)="toggleFavorite(declaration)"
+          >
+            <svg class="favorite-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 2.75l2.86 5.8 6.4.93-4.63 4.51 1.09 6.38L12 17.36l-5.72 3.01 1.09-6.38L2.74 9.48l6.4-.93L12 2.75z" />
+            </svg>
+            <span>{{ isFavorite() ? 'Retirer des favoris' : 'Ajouter aux favoris' }}</span>
+          </button>
+          <a class="secondary-button edit-button" [routerLink]="['/pollutions', declaration.id, 'edit']">Modifier</a>
+        </div>
       </div>
       @if (error()) {
         <p class="notice notice-error" role="alert">{{ error() }}</p>

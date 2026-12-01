@@ -3,9 +3,13 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { Store } from '@ngxs/store';
 import { catchError, of, tap } from 'rxjs';
+import { RemoveFavorite, ToggleFavorite } from '../../core/states/favorites/favorites.actions';
+import { FavoritesState } from '../../core/states/favorites/favorites.state';
 import { Pollution } from '../../models/pollution-declaration';
 import { PollutionService } from '../../services/pollution.service';
+import { ToastService } from '../../services/toast.service';
 import { PollutionSummary } from '../pollution-summary/pollution-summary';
 import { PollutionGlobe } from '../pollution-viz/pollution-globe';
 
@@ -17,10 +21,13 @@ import { PollutionGlobe } from '../pollution-viz/pollution-globe';
 })
 export class PollutionDetail {
   private readonly pollutionService = inject(PollutionService);
+  private readonly store = inject(Store);
+  private readonly toast = inject(ToastService);
   private readonly router = inject(Router);
   private readonly pollutionId = inject(ActivatedRoute).snapshot.paramMap.get('id');
   readonly loading = signal(true);
   readonly error = signal('');
+  private readonly favoriteIds = this.store.selectSignal(FavoritesState.favoriteIds);
   readonly pollution = toSignal(
     this.pollutionId
       ? this.pollutionService.getById(this.pollutionId).pipe(
@@ -35,6 +42,11 @@ export class PollutionDetail {
     { initialValue: null }
   );
 
+  readonly isFavorite = computed(() => {
+    const declaration = this.pollution();
+    return declaration ? this.favoriteIds().has(String(declaration.id)) : false;
+  });
+
   readonly globePollutions = computed<readonly Pollution[]>(() => {
     const declaration = this.pollution();
     return declaration ? [declaration] : [];
@@ -47,13 +59,27 @@ export class PollutionDetail {
     }
   }
 
+  toggleFavorite(declaration: Pollution): void {
+    const wasFavorite = this.isFavorite();
+    this.store.dispatch(new ToggleFavorite(declaration));
+    this.toast.show(
+      wasFavorite
+        ? `Retiré des favoris — « ${declaration.title} »`
+        : `Ajouté aux favoris — « ${declaration.title} »`,
+      wasFavorite ? 'removed' : 'added'
+    );
+  }
+
   deletePollution(): void {
     const pollution = this.pollution();
     if (!pollution || !window.confirm(`Supprimer le signalement « ${pollution.title} » ?`)) return;
 
     this.error.set('');
     this.pollutionService.delete(pollution.id).subscribe({
-      next: () => void this.router.navigate(['/']),
+      next: () => {
+        this.store.dispatch(new RemoveFavorite(pollution.id));
+        void this.router.navigate(['/']);
+      },
       error: (error: HttpErrorResponse) => this.error.set(error.error?.message ?? 'Impossible de supprimer ce signalement.')
     });
   }
