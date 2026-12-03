@@ -1,4 +1,13 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterNextRender, inject, viewChild } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ElementRef,
+  afterNextRender,
+  inject,
+  signal,
+  viewChild
+} from '@angular/core';
 
 /** Les animations décoratives sont désactivées si l'utilisateur préfère réduire les mouvements. */
 export function canAnimateLeaves(view: Pick<Window, 'matchMedia'> | null | undefined): boolean {
@@ -21,33 +30,18 @@ function whenIdle(task: () => void): () => void {
  */
 @Component({
   selector: 'app-falling-leaves',
-  template: '<canvas #canvas></canvas>',
-  styles: `
-    :host {
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: var(--leaves-band-height, 232px);
-      z-index: 0;
-      pointer-events: none;
-      overflow: hidden;
-      -webkit-mask-image: linear-gradient(180deg, #000000 0%, #000000 82%, transparent 100%);
-      mask-image: linear-gradient(180deg, #000000 0%, #000000 82%, transparent 100%);
-    }
-
-    canvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-    }
-  `,
-  host: { 'aria-hidden': 'true' },
+  template: '<canvas #canvas class="leaves-canvas"></canvas>',
+  styleUrl: './falling-leaves.css',
+  host: {
+    'aria-hidden': 'true',
+    '[style.--leaves-band-height.px]': 'bandHeight()'
+  },
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class FallingLeaves {
   private readonly hostRef = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
+  readonly bandHeight = signal(232);
 
   constructor() {
     const destroyRef = inject(DestroyRef);
@@ -61,9 +55,9 @@ export class FallingLeaves {
           const shellRect = hostEl.parentElement?.getBoundingClientRect();
           const heroRect = heroEl.getBoundingClientRect();
           const bottomPx = Math.max(150, Math.round(heroRect.bottom - (shellRect?.top ?? 0)));
-          hostEl.style.setProperty('--leaves-band-height', `${bottomPx}px`);
+          this.bandHeight.set(bottomPx);
         } else {
-          hostEl.style.setProperty('--leaves-band-height', '110px');
+          this.bandHeight.set(110);
         }
       };
 

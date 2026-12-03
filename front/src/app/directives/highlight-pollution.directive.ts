@@ -1,5 +1,6 @@
 import { Directive, ElementRef, Renderer2, effect, inject, input } from '@angular/core';
-import { PollutionLevel, resolvePollutionLevel } from '../pipes/pollution-level.pipe';
+import { PollutionLevel } from '../models/pollution-level';
+import { resolvePollutionLevel } from '../pipes/pollution-level.pipe';
 
 export interface PollutionHighlightStyle {
   backgroundColor: string;
@@ -9,48 +10,59 @@ export interface PollutionHighlightStyle {
 
 export const POLLUTION_LEVEL_STYLES: Record<PollutionLevel, PollutionHighlightStyle> = {
   // Vert clair si pollution Faible (0–20)
-  Faible: {
+  [PollutionLevel.LOW]: {
     backgroundColor: '#dcfce7',
     color: '#1b4d38',
     borderColor: '#a7e8bd'
   },
   // Jaune si pollution Modérée (21–50)
-  Modérée: {
+  [PollutionLevel.MODERATE]: {
     backgroundColor: '#fef9c3',
     color: '#6b5314',
     borderColor: '#f3dc86'
   },
   // Orange si pollution Élevée (51–100)
-  Élevée: {
+  [PollutionLevel.HIGH]: {
     backgroundColor: '#ffedd5',
     color: '#8a3c16',
     borderColor: '#f7bf8a'
   },
   // Rouge si pollution Dangereuse (101+)
-  Dangereuse: {
+  [PollutionLevel.DANGEROUS]: {
     backgroundColor: '#fee2e2',
     color: '#881d1d',
     borderColor: '#f5a8a8'
   }
 };
 
+function normalizeLabelKey(label: string): string {
+  return label
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim()
+    .toLowerCase();
+}
+
+const POLLUTION_LEVEL_BY_KEY = new Map<string, PollutionLevel>(
+  Object.values(PollutionLevel).map((level) => [normalizeLabelKey(level), level])
+);
+
 function normalizeToLevel(value: PollutionLevel | number | string | null | undefined): PollutionLevel {
   if (typeof value === 'string') {
-    const trimmed = value.trim().toLocaleLowerCase('fr');
-    if (trimmed === 'faible') return 'Faible';
-    if (trimmed === 'modérée' || trimmed === 'moderee') return 'Modérée';
-    if (trimmed === 'élevée' || trimmed === 'elevee') return 'Élevée';
-    if (trimmed === 'dangereuse') return 'Dangereuse';
+    const matchedLevel = POLLUTION_LEVEL_BY_KEY.get(normalizeLabelKey(value));
+    if (matchedLevel) {
+      return matchedLevel;
+    }
   }
   return resolvePollutionLevel(value);
 }
 
 /**
  * Directive personnalisée modifiant la couleur de fond d'un élément selon le niveau de pollution :
- * - Vert clair si Faible (0–20)
- * - Jaune si Modérée (21–50)
- * - Orange si Élevée (51–100)
- * - Rouge si Dangereuse (101+)
+ * - Vert clair si PollutionLevel.LOW (0–20)
+ * - Jaune si PollutionLevel.MODERATE (21–50)
+ * - Orange si PollutionLevel.HIGH (51–100)
+ * - Rouge si PollutionLevel.DANGEROUS (101+)
  */
 @Directive({
   selector: '[appHighlightPollution], [highlightPollution]'

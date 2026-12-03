@@ -209,6 +209,32 @@
 	animation: pulseDot 2.1s ease-in-out infinite;
 }
 
+.nav-count-badge {
+	min-width: 19px;
+	height: 19px;
+	padding: 0 6px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: 999px;
+	background: rgba(57, 119, 95, 0.12);
+	color: #4f635a;
+	font-size: 10px;
+	font-weight: 800;
+	line-height: 1;
+	transition: background-color 220ms ease, color 220ms ease, transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.nav-count-badge.has-items {
+	background: linear-gradient(135deg, #d2784d, #ba5f36);
+	color: #ffffff;
+	box-shadow: 0 3px 8px rgba(186, 95, 54, 0.28);
+}
+
+.topbar-note:hover .nav-count-badge.has-items {
+	transform: scale(1.08);
+}
+
 .topbar-actions {
 	display: flex;
 	align-items: center;
@@ -1250,6 +1276,190 @@ textarea.ng-touched.ng-invalid {
 	margin-top: 21px;
 	padding-top: 17px;
 	border-top: 1px solid #e8ece6;
+}
+
+/* ==========================================================================
+   Favoris : boutons contextuels, page dédiée & notifications Toast
+   ========================================================================== */
+
+.detail-heading-actions {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	flex-wrap: wrap;
+	flex: 0 0 auto;
+}
+
+.favorite-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	min-height: 30px;
+	padding: 0 11px;
+	border: 1px solid #d5e0d5;
+	border-radius: 999px;
+	background: #f8fbf7;
+	color: #3d594c;
+	font-size: 10px;
+	font-weight: 700;
+	letter-spacing: 0.02em;
+	cursor: pointer;
+	white-space: nowrap;
+	transition:
+		background-color 200ms ease,
+		border-color 200ms ease,
+		color 200ms ease,
+		transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1),
+		box-shadow 200ms ease;
+}
+
+.favorite-btn:hover {
+	background: #ffffff;
+	border-color: #9ab9a6;
+	color: #173b34;
+	transform: translateY(-1.5px);
+	box-shadow: 0 6px 14px -6px rgba(23, 59, 52, 0.16);
+}
+
+.favorite-btn:active {
+	transform: scale(0.95);
+}
+
+.favorite-btn.favorite-btn-detail {
+	min-height: 44px;
+	padding: 0 16px;
+	border-radius: 10px;
+	font-size: 12px;
+}
+
+.favorite-icon {
+	width: 13px;
+	height: 13px;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.9;
+	stroke-linejoin: round;
+	transition: transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1), fill 180ms ease, stroke 180ms ease;
+}
+
+.favorite-btn.is-favorite {
+	background: #fff6ef;
+	border-color: #eab99e;
+	color: #9e4823;
+}
+
+.favorite-btn.is-favorite:hover {
+	background: #ffefe3;
+	border-color: #d2784d;
+}
+
+.favorite-btn.is-favorite .favorite-icon {
+	fill: #d2784d;
+	stroke: #d2784d;
+	transform: scale(1.12);
+}
+
+.clear-favorites-btn {
+	border-color: #e4c5b8;
+	color: #94432a;
+	background: #fffaf7;
+}
+
+.clear-favorites-btn:hover {
+	border-color: #c86b46;
+	background: #fff1ea;
+	color: #7b3019;
+}
+
+.favorites-empty-state {
+	padding: 38px 22px;
+}
+
+.favorites-empty-state .empty-state-title {
+	margin: 0 0 8px;
+	color: #213e36;
+	font-family: Georgia, "Times New Roman", serif;
+	font-size: 19px;
+}
+
+.favorites-empty-state .empty-state-copy {
+	max-width: 390px;
+	margin: 0 auto 6px;
+	color: #6d7b73;
+	font-size: 12px;
+}
+
+.toast-region {
+	position: fixed;
+	right: 24px;
+	bottom: 24px;
+	z-index: 60;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	max-width: min(380px, calc(100vw - 32px));
+	pointer-events: none;
+}
+
+.toast-card {
+	pointer-events: auto;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 11px 14px;
+	border-radius: 12px;
+	border: 1px solid rgba(203, 219, 207, 0.95);
+	background: rgba(252, 254, 250, 0.95);
+	backdrop-filter: blur(14px);
+	color: #1c3d34;
+	font-size: 11px;
+	font-weight: 600;
+	box-shadow: 0 14px 32px -10px rgba(20, 50, 42, 0.22);
+	animation: fadeUp 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.toast-indicator {
+	flex: 0 0 8px;
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: #39775f;
+}
+
+.toast-card[data-tone="added"] .toast-indicator {
+	background: #d2784d;
+}
+
+.toast-card[data-tone="removed"] .toast-indicator {
+	background: #7c8d84;
+}
+
+.toast-text {
+	flex: 1 1 auto;
+	line-height: 1.4;
+}
+
+.toast-close {
+	flex: 0 0 auto;
+	width: 22px;
+	height: 22px;
+	display: grid;
+	place-items: center;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: transparent;
+	color: #6b7d73;
+	font-size: 15px;
+	line-height: 1;
+	cursor: pointer;
+	transition: background-color 160ms ease, color 160ms ease;
+}
+
+.toast-close:hover {
+	background: rgba(57, 119, 95, 0.1);
+	color: #173b34;
 }
 
 button:disabled {

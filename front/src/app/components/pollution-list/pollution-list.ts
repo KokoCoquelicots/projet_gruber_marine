@@ -4,11 +4,15 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { Store } from '@ngxs/store';
 import { catchError, of, startWith, Subject, switchMap, tap } from 'rxjs';
+import { RemoveFavorite, ToggleFavorite } from '../../core/states/favorites/favorites.actions';
+import { FavoritesState } from '../../core/states/favorites/favorites.state';
 import { HighlightPollutionDirective } from '../../directives/highlight-pollution.directive';
 import { Pollution, PollutionType } from '../../models/pollution-declaration';
 import { getPollutionDangerIndex, PollutionLevelPipe } from '../../pipes/pollution-level.pipe';
 import { PollutionService } from '../../services/pollution.service';
+import { ToastService } from '../../services/toast.service';
 import { PollutionGlobe } from '../pollution-viz/pollution-globe';
 
 interface PollutionFilters {
@@ -26,6 +30,8 @@ interface PollutionFilters {
 })
 export class PollutionList {
   private readonly pollutionService = inject(PollutionService);
+  private readonly store = inject(Store);
+  private readonly toast = inject(ToastService);
   private readonly refresh = new Subject<void>();
   readonly types: PollutionType[] = ['Plastique', 'Chimique', 'Dépôt sauvage', 'Eau', 'Air', 'Autre'];
   readonly dangerScale = [
@@ -37,6 +43,7 @@ export class PollutionList {
   readonly loading = signal(true);
   readonly error = signal('');
   readonly hoveredPollutionId = signal<string | null>(null);
+  readonly favoriteIds = this.store.selectSignal(FavoritesState.favoriteIds);
   readonly pollutions = toSignal(
     this.refresh.pipe(
       startWith(undefined),
@@ -98,6 +105,21 @@ export class PollutionList {
     return getPollutionDangerIndex(pollution);
   }
 
+  isFavorite(pollutionId: string | number): boolean {
+    return this.favoriteIds().has(String(pollutionId));
+  }
+
+  toggleFavorite(pollution: Pollution): void {
+    const wasFavorite = this.isFavorite(pollution.id);
+    this.store.dispatch(new ToggleFavorite(pollution));
+    this.toast.show(
+      wasFavorite
+        ? `Retiré des favoris — « ${pollution.title} »`
+        : `Ajouté aux favoris — « ${pollution.title} »`,
+      wasFavorite ? 'removed' : 'added'
+    );
+  }
+
   focusPollution(id: string | null): void {
     this.hoveredPollutionId.set(id);
   }
@@ -107,7 +129,10 @@ export class PollutionList {
 
     this.error.set('');
     this.pollutionService.delete(pollution.id).subscribe({
-      next: () => this.refresh.next(),
+      next: () => {
+        this.store.dispatch(new RemoveFavorite(pollution.id));
+        this.refresh.next();
+      },
       error: (error: HttpErrorResponse) => this.error.set(this.errorMessage(error, 'Impossible de supprimer ce signalement.'))
     });
   }
