@@ -1,7 +1,8 @@
 import { Pipe, PipeTransform } from '@angular/core';
 import { Pollution, PollutionDeclaration, PollutionType } from '../models/pollution-declaration';
+import { PollutionLevel } from '../models/pollution-level';
 
-export type PollutionLevel = 'Faible' | 'Modérée' | 'Élevée' | 'Dangereuse';
+export { PollutionLevel };
 
 const STORAGE_KEY = 'vigie.pollutionDangerIndices';
 
@@ -14,27 +15,25 @@ const BASE_DANGER_BY_TYPE: Record<PollutionType, number> = {
   Chimique: 115
 };
 
+const POLLUTION_LEVEL_THRESHOLDS: ReadonlyArray<{ max: number; level: PollutionLevel }> = [
+  { max: 20, level: PollutionLevel.LOW },
+  { max: 50, level: PollutionLevel.MODERATE },
+  { max: 100, level: PollutionLevel.HIGH }
+];
+
 /**
- * Transforme un indice de dangerosité numérique en niveau de pollution :
- * - 0–20   → Faible
- * - 21–50  → Modérée
- * - 51–100 → Élevée
- * - 101+   → Dangereuse
+ * Transforme un indice de dangerosité numérique en niveau de pollution (PollutionLevel) :
+ * - 0–20   → PollutionLevel.LOW (Faible)
+ * - 21–50  → PollutionLevel.MODERATE (Modérée)
+ * - 51–100 → PollutionLevel.HIGH (Élevée)
+ * - 101+   → PollutionLevel.DANGEROUS (Dangereuse)
  */
 export function resolvePollutionLevel(value: number | string | null | undefined): PollutionLevel {
   const numeric = Number(value);
   const index = Number.isFinite(numeric) ? Math.max(0, numeric) : 0;
 
-  if (index <= 20) {
-    return 'Faible';
-  }
-  if (index <= 50) {
-    return 'Modérée';
-  }
-  if (index <= 100) {
-    return 'Élevée';
-  }
-  return 'Dangereuse';
+  const matched = POLLUTION_LEVEL_THRESHOLDS.find((threshold) => index <= threshold.max);
+  return matched ? matched.level : PollutionLevel.DANGEROUS;
 }
 
 export function saveCustomDangerIndex(pollutionId: string, dangerIndex: number): void {

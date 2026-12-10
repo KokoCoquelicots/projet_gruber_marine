@@ -1,0 +1,117 @@
+<main class="page-layout">
+  <section class="page-hero" aria-labelledby="page-title">
+    <div class="page-hero-main">
+      <p class="eyebrow"><span class="eyebrow-line"></span> SUIVI PERSONNALISÉ</p>
+      <h1 id="page-title">Mes <em>favoris</em>.</h1>
+    </div>
+    <div class="page-hero-side">
+      <p class="intro-copy">Retrouvez les signalements de pollution que vous avez épinglés. Votre sélection persiste automatiquement dans votre navigateur.</p>
+      <a class="back-link" routerLink="/">← Retour aux signalements</a>
+    </div>
+  </section>
+
+  <aside class="globe-column" aria-label="Globe terrestre des favoris">
+    <app-pollution-globe
+      [pollutions]="favorites()"
+      [focusedId]="activePollutionId()"
+      (pollutionSelected)="focusPollution($event)"
+    />
+  </aside>
+
+  <section class="workspace" aria-labelledby="favorites-title">
+    <div class="workspace-heading list-heading">
+      <div>
+        <p class="eyebrow"><span class="eyebrow-line"></span> SÉLECTION PERSISTANTE</p>
+        <h2 id="favorites-title">Observations épinglées</h2>
+        <p>Suivez l’évolution des pollutions qui retiennent votre attention.</p>
+      </div>
+      @if (countFavorites() > 0) {
+        <button
+          class="topbar-ghost-btn clear-favorites-btn"
+          type="button"
+          (click)="clearAllFavorites()"
+        >
+          Vider tous mes favoris
+        </button>
+      }
+    </div>
+
+    @if (favorites().length === 0) {
+      <div class="empty-state favorites-empty-state" role="status">
+        <p class="empty-state-title">Aucun favori enregistré</p>
+        <p class="empty-state-copy">Épinglez un signalement depuis la liste principale ou sa fiche détaillée pour le retrouver ici à tout moment.</p>
+        <a class="secondary-button" routerLink="/">
+          Explorer les signalements <span aria-hidden="true">→</span>
+        </a>
+      </div>
+    } @else {
+      <p class="result-count" aria-live="polite">{{ countFavorites() }} favori(s) enregistré(s)</p>
+      <ul class="pollution-list">
+        @for (pollution of favorites(); track pollution.id) {
+          @let index = dangerIndex(pollution);
+          <li
+            class="pollution-card"
+            [class.pollution-card-active]="activePollutionId() === pollution.id"
+            (mouseenter)="focusPollution(pollution.id)"
+            (focusin)="focusPollution(pollution.id)"
+          >
+            <div class="pollution-card-main">
+              <div class="card-kicker-row">
+                <span class="card-location-date">
+                  {{ pollution.location }} · {{ pollution.observedAt | date:'d MMM y':'':'fr' }}
+                </span>
+                <div class="card-badges-compact">
+                  <span class="type-tag">{{ pollution.type }}</span>
+                  <span class="danger-badge" [appHighlightPollution]="index">
+                    {{ index | pollutionLevel }}
+                  </span>
+                </div>
+              </div>
+
+              <a class="pollution-title" [routerLink]="['/pollutions', pollution.id]">
+                {{ pollution.title }}
+              </a>
+
+              <p class="pollution-description">{{ pollution.description }}</p>
+
+              <div class="card-bottom-bar">
+                <div class="card-icon-actions">
+                  <button
+                    class="bare-icon-btn bare-icon-sm is-favorite"
+                    type="button"
+                    aria-pressed="true"
+                    aria-label="Retirer des favoris"
+                    data-tooltip="Retirer des favoris"
+                    (click)="removeFavorite(pollution)"
+                  >
+                    <svg class="favorite-icon" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M12 2.75l2.86 5.8 6.4.93-4.63 4.51 1.09 6.38L12 17.36l-5.72 3.01 1.09-6.38L2.74 9.48l6.4-.93L12 2.75z" />
+                    </svg>
+                  </button>
+
+                  <button
+                    class="bare-icon-btn bare-icon-sm"
+                    type="button"
+                    aria-label="Localiser sur le globe"
+                    data-tooltip="Localiser sur le globe"
+                    (click)="focusPollution(pollution.id)"
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <circle cx="12" cy="12" r="7" />
+                      <circle cx="12" cy="12" r="2" />
+                      <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
+                    </svg>
+                  </button>
+                </div>
+
+                <a class="text-button card-read-link" [routerLink]="['/pollutions', pollution.id]">
+                  Fiche complète <span aria-hidden="true">→</span>
+                </a>
+              </div>
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+</main>

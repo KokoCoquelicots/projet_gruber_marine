@@ -8,13 +8,20 @@ describe('FallingLeaves', () => {
     matchMedia: (query: string) => ({ matches: reduce && query.includes('reduce') }) as MediaQueryList
   });
 
-  it('renders a decorative canvas hidden from assistive technologies', async () => {
+  it('renders a decorative canvas hidden from assistive technologies and binds --leaves-band-height', async () => {
+    await TestBed.configureTestingModule({
+      imports: [FallingLeaves]
+    }).compileComponents();
+
     const fixture = TestBed.createComponent(FallingLeaves);
+    fixture.detectChanges();
     await fixture.whenStable();
+    fixture.detectChanges();
 
     const host: HTMLElement = fixture.nativeElement;
     expect(host.getAttribute('aria-hidden')).toBe('true');
-    expect(host.querySelector('canvas')).not.toBeNull();
+    expect(host.querySelector('canvas.leaves-canvas')).not.toBeNull();
+    expect(host.style.getPropertyValue('--leaves-band-height')).toBe('110px');
   });
 
   it('respects the reduced motion preference', () => {

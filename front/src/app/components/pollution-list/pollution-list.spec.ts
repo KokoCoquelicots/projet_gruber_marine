@@ -2,7 +2,9 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { provideStore } from '@ngxs/store';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { FavoritesState } from '../../core/states/favorites/favorites.state';
 import { Pollution } from '../../models/pollution-declaration';
 import { PollutionList } from './pollution-list';
 
@@ -12,14 +14,19 @@ describe('PollutionList', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [PollutionList],
-      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()]
+      providers: [
+        provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideStore([FavoritesState])
+      ]
     });
     http = TestBed.inject(HttpTestingController);
   });
 
   afterEach(() => http.verify());
 
-  it('filters records by text, type and observation date range', () => {
+  it('filters records by text, type and observation date range and toggles favorites', () => {
     const fixture = TestBed.createComponent(PollutionList);
     fixture.detectChanges();
     const list = fixture.componentInstance;
@@ -50,6 +57,18 @@ describe('PollutionList', () => {
       }
     ];
     http.expectOne((request) => request.url.endsWith('/pollutions')).flush(results);
+
+    expect(list.isFavorite('1')).toBe(false);
+    list.toggleFavorite(results[0]);
+    expect(list.isFavorite('1')).toBe(true);
+
+    // Quick category filter & sorting by danger level
+    list.setSort('danger');
+    expect(list.filteredPollutions()[0].id).toBe('2');
+
+    list.togglePriorityOnly();
+    expect(list.filteredPollutions().map(({ id }) => id)).toEqual(['2']);
+    list.togglePriorityOnly();
 
     list.filterForm.setValue({
       query: 'RIVIÈRE',
