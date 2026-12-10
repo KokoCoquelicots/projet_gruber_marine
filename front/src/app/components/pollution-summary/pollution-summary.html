@@ -1,7 +1,7 @@
 <article class="summary" aria-label="Récapitulatif de la déclaration">
   <div class="summary-title-row">
     <div>
-      <p class="summary-kicker">VOTRE SIGNALEMENT</p>
+      <p class="summary-kicker">OBSERVATION CERTIFIÉE</p>
       <h3>{{ declaration.title }}</h3>
     </div>
     <div class="summary-tags">
@@ -24,23 +24,33 @@
       <dd>{{ declaration.location }}</dd>
     </div>
     <div class="detail">
-      <dt>Latitude</dt>
-      <dd>{{ declaration.latitude }}</dd>
+      <dt>Coordonnées GPS</dt>
+      <dd>{{ formattedCoords }}</dd>
     </div>
     <div class="detail">
-      <dt>Longitude</dt>
-      <dd>{{ declaration.longitude }}</dd>
-    </div>
-    <div class="detail detail-full">
-      <dt>Niveau de dangerosité</dt>
-      <dd class="danger-detail-row">
-        <span class="danger-pill" [appHighlightPollution]="dangerIndex | pollutionLevel">
-          {{ dangerIndex | pollutionLevel }} (indice {{ dangerIndex }})
-        </span>
+      <dt>Repère cartographique</dt>
+      <dd>
+        <a [href]="externalMapUrl" target="_blank" rel="noopener noreferrer">
+          Ouvrir la carte détaillée ↗
+        </a>
       </dd>
     </div>
     <div class="detail detail-full">
-      <dt>Photo</dt>
+      <dt>Évaluation de la dangerosité</dt>
+      <dd class="danger-detail-row">
+        <div class="danger-gauge-header">
+          <span class="danger-pill" [appHighlightPollution]="dangerIndex | pollutionLevel">
+            {{ dangerIndex | pollutionLevel }} · Indice {{ dangerIndex }} / 150
+          </span>
+          <span class="danger-scale-hint">Seuils : 20 · 50 · 100</span>
+        </div>
+        <div class="danger-spectrum" aria-hidden="true">
+          <span class="danger-spectrum-marker" [style.left.%]="gaugePercent"></span>
+        </div>
+      </dd>
+    </div>
+    <div class="detail detail-full">
+      <dt>Photographie de terrain</dt>
       @if (declaration.photoUrl) {
         <dd><a [href]="declaration.photoUrl" target="_blank" rel="noopener noreferrer">{{ declaration.photoUrl }}</a></dd>
       } @else {

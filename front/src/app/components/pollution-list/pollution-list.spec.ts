@@ -62,6 +62,14 @@ describe('PollutionList', () => {
     list.toggleFavorite(results[0]);
     expect(list.isFavorite('1')).toBe(true);
 
+    // Quick category filter & sorting by danger level
+    list.setSort('danger');
+    expect(list.filteredPollutions()[0].id).toBe('2');
+
+    list.togglePriorityOnly();
+    expect(list.filteredPollutions().map(({ id }) => id)).toEqual(['2']);
+    list.togglePriorityOnly();
+
     list.filterForm.setValue({
       query: 'RIVIÈRE',
       type: 'Plastique',

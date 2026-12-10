@@ -7,6 +7,30 @@ html {
   min-height: 100%;
   background: #eef4ee;
   scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: #b5cab9 transparent;
+}
+
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(145, 175, 155, 0.55);
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(87, 133, 108, 0.78);
+  border: 2px solid transparent;
+  background-clip: content-box;
 }
 
 body {
@@ -14,9 +38,32 @@ body {
   min-height: 100vh;
   margin: 0;
   color: #263d34;
-  font-family: "Aptos", "Segoe UI", sans-serif;
+  font-family: "Aptos", "Segoe UI", system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
   background: linear-gradient(180deg, #f4f8f1 0%, #edf5ec 100%);
+}
+
+@supports (animation-timeline: scroll()) {
+  @keyframes scrollProgress {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 90;
+    height: 2.5px;
+    background: linear-gradient(90deg, #39775f 0%, #619b58 55%, #d2784d 100%);
+    transform-origin: left center;
+    animation: scrollProgress linear both;
+    animation-timeline: scroll(root);
+    pointer-events: none;
+  }
 }
 
 button,
@@ -27,13 +74,16 @@ textarea {
 }
 
 button:focus-visible,
-a:focus-visible {
-  outline: 3px solid #d2784d;
-  outline-offset: 3px;
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #39775f;
+  outline-offset: 2px;
 }
 
 ::selection {
-  background: rgba(118, 170, 107, 0.3);
+  background: rgba(118, 170, 107, 0.28);
   color: #173b34;
 }
 
@@ -42,8 +92,8 @@ a:focus-visible {
   min-height: 100vh;
   overflow-x: clip;
   background:
-    radial-gradient(circle at 16% 18%, rgba(179, 223, 153, 0.65), transparent 22%),
-    radial-gradient(circle at 82% 20%, rgba(205, 227, 189, 0.55), transparent 24%),
+    radial-gradient(circle at 16% 18%, rgba(179, 223, 153, 0.62), transparent 24%),
+    radial-gradient(circle at 82% 20%, rgba(205, 227, 189, 0.52), transparent 26%),
     linear-gradient(180deg, #f7faf4 0%, #edf5ef 100%);
 }
 
@@ -63,6 +113,6 @@ a:focus-visible {
   right: -120px;
   top: -180px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(245, 214, 150, 0.72), rgba(244, 234, 192, 0.2) 38%, transparent 68%);
+  background: radial-gradient(circle, rgba(245, 214, 150, 0.7), rgba(244, 234, 192, 0.2) 38%, transparent 68%);
   filter: blur(8px);
 }

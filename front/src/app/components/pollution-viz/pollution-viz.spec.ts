@@ -86,6 +86,9 @@ describe('Pollution 3D globe & automatic city geocoding', () => {
 
     const host: HTMLElement = fixture.nativeElement;
     expect(host.querySelector('.globe-count')?.textContent).toContain('2 signalement(s)');
+    expect(host.querySelector('.globe-nav-prev')).not.toBeNull();
+    expect(host.querySelector('.globe-nav-next')).not.toBeNull();
+    expect(host.querySelector('.globe-dock')).not.toBeNull();
     expect(host.querySelector('.globe-target-title')?.textContent).toContain('Déchets plastiques sur la berge');
     expect(host.querySelector('.globe-detail-desc')?.textContent).toContain('Bouteilles au bord de la Loire.');
 
@@ -122,6 +125,11 @@ describe('Pollution 3D globe & automatic city geocoding', () => {
     fixture.componentInstance.toggleSatelliteView();
     fixture.detectChanges();
     expect(fixture.componentInstance.isSatellite()).toBe(false);
+
+    fixture.componentInstance.toggleTour();
+    expect(fixture.componentInstance.isTouring()).toBe(true);
+    fixture.componentInstance.stopTour();
+    expect(fixture.componentInstance.isTouring()).toBe(false);
   });
 
   it('automatically inserts latitude and longitude when typing a city in PollutionForm', () => {

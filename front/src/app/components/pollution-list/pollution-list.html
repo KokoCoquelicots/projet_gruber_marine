@@ -4,8 +4,85 @@
       <p class="eyebrow"><span class="eyebrow-line"></span> OBSERVATION ENVIRONNEMENTALE</p>
       <h1 id="page-title">Ensemble, <em>protégeons</em> le vivant.</h1>
     </div>
-    <p class="intro-copy">Consultez les signalements de pollution sur le globe terrestre 3D et épinglez vos observations en favoris pour suivre leur évolution.</p>
+    <p class="intro-copy">Explorez les signalements en temps réel sur le globe satellite 3D, analysez leur niveau de risque et suivez l’évolution des milieux naturels.</p>
   </section>
+
+  @if (!loading() && totalCount() > 0) {
+    <section class="observatory-bento" aria-label="Synthèse de l’observatoire">
+      <article class="bento-card">
+        <div class="bento-card-head">
+          <span class="bento-kicker">OBSERVATIONS</span>
+          <span class="bento-pill">{{ favoriteIds().size }} épinglé(s)</span>
+        </div>
+        <div class="bento-metric-row">
+          <strong class="bento-value">{{ filteredPollutions().length }}</strong>
+          <span class="bento-sub">sur {{ totalCount() }} recensé(s)</span>
+        </div>
+        <div class="bento-distribution-bar" aria-hidden="true">
+          @for (segment of typeDistribution(); track segment.type) {
+            @if (segment.count > 0) {
+              <span
+                class="bento-segment"
+                [style.flexGrow]="segment.count"
+                [style.background]="segment.color"
+                [title]="segment.type + ' : ' + segment.count + ' (' + segment.percent + '%)'"
+              ></span>
+            }
+          }
+        </div>
+      </article>
+
+      <article class="bento-card">
+        <div class="bento-card-head">
+          <span class="bento-kicker">INDICE MOYEN DE RISQUE</span>
+          <span class="danger-badge" [appHighlightPollution]="averageDangerIndex()">
+            {{ averageDangerIndex() | pollutionLevel }}
+          </span>
+        </div>
+        <div class="bento-metric-row">
+          <strong class="bento-value">{{ averageDangerIndex() }}</strong>
+          <span class="bento-sub">/ 150 sur la sélection</span>
+        </div>
+        <div class="bento-gauge-track" aria-hidden="true">
+          <span class="bento-gauge-fill" [style.width.%]="averageGaugePercent()"></span>
+        </div>
+      </article>
+
+      <article class="bento-card bento-card-actions">
+        <div class="bento-card-head">
+          <span class="bento-kicker">VEILLE & DONNÉES OUVERTE</span>
+          <span class="bento-alert-count" [class.has-alerts]="priorityCount() > 0">
+            {{ priorityCount() }} alerte(s) critique(s)
+          </span>
+        </div>
+        <p class="bento-copy">Filtrez en un clic les pollutions élevées ou exportez un relevé CSV géolocalisé.</p>
+        <div class="bento-btn-row">
+          <button
+            class="bento-action-btn"
+            type="button"
+            [class.is-active]="priorityOnly()"
+            (click)="togglePriorityOnly()"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+            </svg>
+            <span>{{ priorityOnly() ? 'Urgences actives' : 'Urgences uniquement' }}</span>
+          </button>
+          <button
+            class="bento-action-btn"
+            type="button"
+            [disabled]="filteredPollutions().length === 0"
+            (click)="exportCsv()"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" />
+            </svg>
+            <span>Exporter CSV</span>
+          </button>
+        </div>
+      </article>
+    </section>
+  }
 
   <aside class="globe-column" aria-label="Globe terrestre des signalements">
     <app-pollution-globe
@@ -20,13 +97,39 @@
       <div>
         <p class="eyebrow"><span class="eyebrow-line"></span> VIGIE COMMUNAUTAIRE</p>
         <h2 id="list-title">Signalements</h2>
-        <p>Recherchez et consultez les pollutions observées ainsi que leur niveau de dangerosité.</p>
+        <p>Recherchez, triez et épinglez les observations citoyennes de terrain.</p>
       </div>
-      <a class="primary-button add-button" routerLink="/pollutions/new">+ Signaler une pollution</a>
+      <a class="primary-button add-button" routerLink="/pollutions/new">
+        <span>+ Signaler une pollution</span>
+      </a>
+    </div>
+
+    <div class="quick-type-pills" role="group" aria-label="Filtrage rapide par catégorie">
+      <button
+        class="type-chip"
+        type="button"
+        [class.is-active]="filters().type === ''"
+        (click)="selectQuickType('')"
+      >
+        <span>Tous</span>
+        <span class="type-chip-count">{{ totalCount() }}</span>
+      </button>
+      @for (item of typeDistribution(); track item.type) {
+        <button
+          class="type-chip"
+          type="button"
+          [class.is-active]="filters().type === item.type"
+          (click)="selectQuickType(item.type)"
+        >
+          <span class="type-chip-dot" [style.background]="item.color"></span>
+          <span>{{ item.type }}</span>
+          <span class="type-chip-count">{{ item.count }}</span>
+        </button>
+      }
     </div>
 
     <div class="danger-scale-bar" aria-label="Échelle des niveaux de pollution">
-      <span class="danger-scale-label">Indice de dangerosité :</span>
+      <span class="danger-scale-label">Échelle de dangerosité :</span>
       <div class="danger-scale-items">
         @for (step of dangerScale; track step.range) {
           <span class="danger-badge" [appHighlightPollution]="step.sampleIndex">
@@ -38,8 +141,11 @@
 
     <form class="filter-panel" [formGroup]="filterForm" aria-label="Filtres des signalements">
       <label class="field filter-search" for="filter-query">
-        <span class="field-label">Recherche</span>
-        <input id="filter-query" type="search" formControlName="query" placeholder="Titre, description ou lieu">
+        <span class="field-label">
+          <span>Recherche</span>
+          <kbd class="shortcut-hint" title="Appuyez sur / pour rechercher">/</kbd>
+        </span>
+        <input #searchInput id="filter-query" type="search" formControlName="query" placeholder="Titre, description ou ville…">
       </label>
       <label class="field" for="filter-type">
         <span class="field-label">Type</span>
@@ -58,7 +164,7 @@
         <span class="field-label">Au</span>
         <input id="filter-to" type="date" formControlName="dateTo">
       </label>
-      <button class="text-button filter-reset" type="button" (click)="resetFilters()">Effacer</button>
+      <button class="text-button filter-reset" type="button" (click)="resetFilters()">Réinitialiser</button>
     </form>
 
     @if (error()) {
@@ -68,13 +174,36 @@
       <p class="empty-state" role="status">Chargement des signalements…</p>
     } @else if (filteredPollutions().length === 0) {
       <div class="empty-state">
-        <p>{{ pollutions().length === 0 ? 'Aucun signalement pour le moment.' : 'Aucun résultat pour ces filtres.' }}</p>
+        <p>{{ pollutions().length === 0 ? 'Aucun signalement pour le moment.' : 'Aucun résultat pour ces critères.' }}</p>
         @if (pollutions().length > 0) {
-          <button class="text-button" type="button" (click)="resetFilters()">Effacer les filtres</button>
+          <button class="text-button" type="button" (click)="resetFilters()">Effacer tous les filtres</button>
         }
       </div>
     } @else {
-      <p class="result-count" aria-live="polite">{{ filteredPollutions().length }} signalement(s)</p>
+      <div class="list-toolbar">
+        <p class="result-count" aria-live="polite">{{ filteredPollutions().length }} signalement(s)</p>
+        <div class="sort-segmented" role="group" aria-label="Trier les signalements">
+          <button
+            class="sort-btn"
+            type="button"
+            [class.is-active]="sortBy() === 'recent'"
+            (click)="setSort('recent')"
+          >Récents</button>
+          <button
+            class="sort-btn"
+            type="button"
+            [class.is-active]="sortBy() === 'danger'"
+            (click)="setSort('danger')"
+          >Risque ↓</button>
+          <button
+            class="sort-btn"
+            type="button"
+            [class.is-active]="sortBy() === 'title'"
+            (click)="setSort('title')"
+          >A–Z</button>
+        </div>
+      </div>
+
       <ul class="pollution-list">
         @for (pollution of filteredPollutions(); track pollution.id) {
           @let index = dangerIndex(pollution);
@@ -88,16 +217,39 @@
             <div class="pollution-card-main">
               <div class="pollution-title-line">
                 <a class="pollution-title" [routerLink]="['/pollutions', pollution.id]">{{ pollution.title }}</a>
-                <span class="type-tag">{{ pollution.type }}</span>
+                <span class="type-tag">
+                  <span class="type-tag-dot" [style.background]="themeColor(pollution.type)"></span>
+                  {{ pollution.type }}
+                </span>
                 <span class="danger-badge" [appHighlightPollution]="index">
                   Indice {{ index }} · {{ index | pollutionLevel }}
                 </span>
               </div>
               <p class="pollution-description">{{ pollution.description }}</p>
-              <p class="pollution-meta">
-                <span>{{ pollution.location }}</span>
-                <span>{{ pollution.observedAt | date:'d MMMM y':'':'fr' }}</span>
-              </p>
+              <div class="pollution-meta">
+                <span class="meta-item">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 21s-7-5.75-7-11a7 7 0 1 1 14 0c0 5.25-7 11-7 11z" />
+                    <circle cx="12" cy="10" r="2.5" />
+                  </svg>
+                  {{ pollution.location }}
+                </span>
+                <span class="meta-item">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="3" y="4" width="18" height="17" rx="2" />
+                    <path d="M16 2v4M8 2v4M3 10h18" />
+                  </svg>
+                  {{ pollution.observedAt | date:'d MMMM y':'':'fr' }}
+                </span>
+                <button
+                  class="coords-chip-btn"
+                  type="button"
+                  (click)="copyCoordinates(pollution)"
+                  title="Copier les coordonnées GPS"
+                >
+                  {{ formattedCoords(pollution) }}
+                </button>
+              </div>
             </div>
             <div class="pollution-actions">
               <button

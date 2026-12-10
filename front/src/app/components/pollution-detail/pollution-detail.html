@@ -35,6 +35,14 @@
         </div>
         <div class="detail-heading-actions">
           <button
+            class="topbar-ghost-btn share-detail-btn"
+            type="button"
+            (click)="sharePollution(declaration)"
+            title="Copier le lien et les coordonnées GPS"
+          >
+            Partager
+          </button>
+          <button
             class="favorite-btn favorite-btn-detail"
             type="button"
             [class.is-favorite]="isFavorite()"

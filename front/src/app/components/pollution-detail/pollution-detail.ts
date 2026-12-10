@@ -12,6 +12,7 @@ import { PollutionService } from '../../services/pollution.service';
 import { ToastService } from '../../services/toast.service';
 import { PollutionSummary } from '../pollution-summary/pollution-summary';
 import { PollutionGlobe } from '../pollution-viz/pollution-globe';
+import { formatCoordinates } from '../pollution-viz/pollution-viz-theme';
 
 @Component({
   selector: 'app-pollution-detail',
@@ -70,6 +71,15 @@ export class PollutionDetail {
     );
   }
 
+  sharePollution(declaration: Pollution): void {
+    const url = typeof window !== 'undefined' ? window.location.href : '';
+    const summary = `${declaration.title} — ${declaration.location} (${formatCoordinates(declaration.latitude, declaration.longitude)})${url ? ' · ' + url : ''}`;
+    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+      void navigator.clipboard.writeText(summary);
+    }
+    this.toast.show('Lien et coordonnées du signalement copiés', 'neutral');
+  }
+
   deletePollution(): void {
     const pollution = this.pollution();
     if (!pollution || !window.confirm(`Supprimer le signalement « ${pollution.title} » ?`)) return;
@@ -80,7 +90,8 @@ export class PollutionDetail {
         this.store.dispatch(new RemoveFavorite(pollution.id));
         void this.router.navigate(['/']);
       },
-      error: (error: HttpErrorResponse) => this.error.set(error.error?.message ?? 'Impossible de supprimer ce signalement.')
+      error: (error: HttpErrorResponse) =>
+        this.error.set(error.error?.message ?? 'Impossible de supprimer ce signalement.')
     });
   }
 }

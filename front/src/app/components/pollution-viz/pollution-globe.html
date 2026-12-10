@@ -1,0 +1,200 @@
+<div class="globe-shell">
+  <div class="globe-top-meta">
+    <span class="globe-badge" [class.is-satellite]="isSatellite()">
+      <span class="globe-dot" [style.background]="activePrimary()"></span>
+      <span>{{ isSatellite() ? 'VUE SATELLITE HD' : 'GLOBE TERRESTRE 3D' }}</span>
+    </span>
+
+    <div class="globe-meta-right">
+      @if (pollutions().length > 1) {
+        <span class="globe-step-indicator" aria-label="Position dans la liste">
+          {{ activeIndex() + 1 }} / {{ pollutions().length }}
+        </span>
+      }
+      <span class="globe-count">{{ pollutions().length }} signalement(s)</span>
+    </div>
+  </div>
+
+  <div class="globe-viewport">
+    @if (pollutions().length > 1) {
+      <button
+        class="globe-nav-arrow globe-nav-prev"
+        type="button"
+        (click)="cyclePollution(-1)"
+        title="Signalement précédent"
+        aria-label="Signalement précédent"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M15 18l-6-6 6-6" />
+        </svg>
+      </button>
+    }
+
+    <div class="globe-stage">
+      <canvas #canvas aria-label="Globe terrestre 3D interactif des pollutions"></canvas>
+    </div>
+
+    @if (pollutions().length > 1) {
+      <button
+        class="globe-nav-arrow globe-nav-next"
+        type="button"
+        (click)="cyclePollution(1)"
+        title="Signalement suivant"
+        aria-label="Signalement suivant"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M9 6l6 6-6 6" />
+        </svg>
+      </button>
+    }
+  </div>
+
+  <div class="globe-dock-wrap">
+    <div class="globe-dock" role="toolbar" aria-label="Contrôles du globe">
+      <div class="dock-zoom-group" role="group" aria-label="Niveau de zoom">
+        <button
+          class="dock-icon-btn"
+          type="button"
+          (click)="zoomOut()"
+          title="Dézoomer"
+          aria-label="Dézoomer"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 12h14" />
+          </svg>
+        </button>
+        <span class="dock-zoom-readout" title="Facteur de grossissement actuel">
+          ×{{ zoomFactor() }}
+        </span>
+        <button
+          class="dock-icon-btn"
+          type="button"
+          (click)="zoomIn()"
+          title="Zoomer avec précision sur le globe"
+          aria-label="Zoomer"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+        </button>
+      </div>
+
+      <span class="dock-divider" aria-hidden="true"></span>
+
+      <button
+        class="dock-pill-btn"
+        type="button"
+        [class.is-active]="isSatellite() || viewMode() === 'satellite'"
+        (click)="toggleSatelliteView()"
+        title="Basculer entre la vue satellite HD et la carte"
+        aria-label="Vue satellite"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3L2 8l10 5 10-5-10-5zM2 12l10 5 10-5M2 16l10 5 10-5" />
+        </svg>
+        <span>Satellite</span>
+      </button>
+
+      @if (activeItem()) {
+        <button
+          class="dock-pill-btn dock-pill-target"
+          type="button"
+          (click)="focusPrecise()"
+          title="Plonger en haute précision sur ce signalement"
+          aria-label="Zoom précis"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="7" />
+            <circle cx="12" cy="12" r="2" />
+            <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
+          </svg>
+          <span>Cibler</span>
+        </button>
+      }
+
+      @if (pollutions().length > 1) {
+        <button
+          class="dock-pill-btn"
+          type="button"
+          [class.is-active]="isTouring()"
+          (click)="toggleTour()"
+          title="Parcourir automatiquement les signalements sur le globe"
+          aria-label="Visite guidée"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            @if (isTouring()) {
+              <path d="M9 7v10M15 7v10" />
+            } @else {
+              <path d="M8 6l10 6-10 6V6z" />
+            }
+          </svg>
+          <span>{{ isTouring() ? 'Pause' : 'Visite' }}</span>
+        </button>
+      }
+
+      <button
+        class="dock-pill-btn"
+        type="button"
+        [class.is-active]="isOverview()"
+        (click)="toggleOverview()"
+        title="Basculer entre le point sélectionné et la vue globale"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
+        </svg>
+        <span>{{ isOverview() ? 'Centrer' : 'Global' }}</span>
+      </button>
+    </div>
+  </div>
+
+  <p class="globe-caption">
+    @if (pickable()) {
+      Molette pour passer en vue satellite · Cliquez sur le globe pour placer le point
+    } @else if (pollutions().length > 0) {
+      Glissez pour orienter · Molette pour explorer en vue satellite
+    }
+  </p>
+
+  <div class="globe-footer">
+    @if (activeItem(); as item) {
+      <div class="globe-detail-card" [class.is-touring]="isTouring()">
+        <div class="globe-detail-top">
+          <div class="globe-detail-badges">
+            <span class="globe-detail-type">{{ item.type }}</span>
+            <span class="globe-danger-badge" [appHighlightPollution]="activeDangerIndex()">
+              Indice {{ activeDangerIndex() }} · {{ activeDangerIndex() | pollutionLevel }}
+            </span>
+          </div>
+          <span class="globe-target-coords">{{ activeCoords() }}</span>
+        </div>
+
+        <strong class="globe-target-title">{{ item.title }}</strong>
+
+        <p class="globe-detail-meta">
+          <span>{{ item.location }}</span>
+          @if (item.observedAt) {
+            <span aria-hidden="true">·</span>
+            <span>{{ item.observedAt | date:'d MMM y':'':'fr' }}</span>
+          }
+        </p>
+
+        @if (item.description && showDetailCard()) {
+          <p class="globe-detail-desc">{{ item.description }}</p>
+        }
+
+        @if (showDetailLink() && item.id !== 'draft-preview') {
+          <div class="globe-detail-actions">
+            <a class="text-button" [routerLink]="['/pollutions', item.id]">
+              Consulter la fiche <span aria-hidden="true">→</span>
+            </a>
+          </div>
+        }
+      </div>
+    } @else {
+      <p class="globe-hint">
+        {{ pickable() ? 'Saisissez une ville dans le formulaire ou cliquez sur le globe.' : 'Aucun signalement à afficher sur le globe.' }}
+      </p>
+    }
+  </div>
+</div>
