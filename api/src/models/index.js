@@ -22,6 +22,8 @@ function createModels(sequelize) {
   const User = sequelize.define('User', {
     id: { type: DataTypes.TEXT, primaryKey: true },
     name: { type: DataTypes.STRING(100), allowNull: false },
+    prenom: { type: DataTypes.STRING(100), allowNull: true },
+    login: { type: DataTypes.STRING(100), allowNull: true },
     email: { type: DataTypes.STRING(254), allowNull: false, unique: true },
     passwordHash: { type: DataTypes.STRING(200), allowNull: false, field: 'password_hash' },
     createdAt: { type: DataTypes.DATE, allowNull: false, field: 'created_at' }
