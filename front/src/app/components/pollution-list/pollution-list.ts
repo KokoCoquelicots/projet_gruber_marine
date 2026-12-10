@@ -60,6 +60,12 @@ export class PollutionList {
   readonly hoveredPollutionId = signal<string | null>(null);
   readonly sortBy = signal<PollutionSortMode>('recent');
   readonly priorityOnly = signal(false);
+
+  // Découverte progressive (Progressive Disclosure)
+  readonly showInsights = signal(false);
+  readonly showFilters = signal(false);
+  readonly expandedCardId = signal<string | null>(null);
+
   readonly favoriteIds = this.store.selectSignal(FavoritesState.favoriteIds);
 
   readonly pollutions = toSignal(
@@ -84,6 +90,16 @@ export class PollutionList {
   );
 
   readonly filters = signal<PollutionFilters>({ query: '', type: '', dateFrom: '', dateTo: '' });
+
+  readonly activeAdvancedFilterCount = computed(() => {
+    const f = this.filters();
+    let count = 0;
+    if (f.type) count++;
+    if (f.dateFrom) count++;
+    if (f.dateTo) count++;
+    if (this.priorityOnly()) count++;
+    return count;
+  });
 
   readonly filteredPollutions = computed(() => {
     const filters = this.filters();
@@ -145,6 +161,12 @@ export class PollutionList {
     });
   });
 
+  /** Affiche uniquement les catégories présentes (ou celle filtrée) pour ne pas surcharger l'interface. */
+  readonly visibleTypeChips = computed(() => {
+    const selectedType = this.filters().type;
+    return this.typeDistribution().filter((item) => item.count > 0 || item.type === selectedType);
+  });
+
   readonly activePollutionId = computed(() => {
     const focused = this.hoveredPollutionId();
     const list = this.filteredPollutions();
@@ -185,6 +207,18 @@ export class PollutionList {
       event.preventDefault();
       this.searchInput()?.nativeElement.focus();
     }
+  }
+
+  toggleInsights(): void {
+    this.showInsights.update((open) => !open);
+  }
+
+  toggleFiltersDrawer(): void {
+    this.showFilters.update((open) => !open);
+  }
+
+  toggleCardPreview(id: string): void {
+    this.expandedCardId.update((current) => (current === id ? null : id));
   }
 
   themeColor(type: PollutionType): string {
